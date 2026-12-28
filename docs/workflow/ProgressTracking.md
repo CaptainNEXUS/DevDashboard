@@ -12,8 +12,8 @@ Branch: `<item>`
 | Id | Title | State | Blocked by | Commit |
 |---|---|---|---|---|
 | story-01 | Project list | in-progress | | |
-| task-01-01 | List query | done | | a1b2c3d |
-| issue-01-01-01 | Repository method | done | | |
+| task-01-01 | List query | done | | |
+| issue-01-01-01 | Repository method | done | | a1b2c3d |
 | task-01-02 | List screen | refined | | |
 | issue-01-02-01 | Empty state | blocked | ext: design-system Table missing | |
 | story-02 | Project detail | stub | | |
@@ -21,6 +21,10 @@ Branch: `<item>`
 ## Notes
 
 - 2026-11-26: decision taken during execution, one line each.
+
+## Test steps
+
+Only for an item whose top level is the task level, which has no task document to hold them.
 ```
 
 - One row per entry, in id order. Nesting is read from the id.
@@ -48,7 +52,7 @@ A child waiting for a sibling that is still open is not blocked: it is next. Sib
 
 ## Catching up
 
-Merges and reviews happen outside the skills, so the tracker can fall behind. Before selecting work, execution reads the tracker as it stands on the item's branch (under task merge, after the merged task branches have come in). A merge-level entry still `in-progress` whose children are all `done` there was merged without merge prep: mark it `done` and run the close sweep. A review-level entry whose children are all `done` goes to `review`. Nothing above that is set: a review-level entry's `done` is the developer's.
+Merges and reviews happen outside the skills, so the tracker can fall behind. Before selecting work, execution reads the tracker as it stands on the item's branch (for a multi-merge item, after the merged merge-level branches have come in). A merge-level entry still `in-progress` whose children are all `done` there was merged without merge prep: mark it `done` and run the close sweep. A review-level entry whose children are all `done` goes to `review`. Nothing above that is set: a review-level entry's `done` is the developer's.
 
 ## Ownership
 

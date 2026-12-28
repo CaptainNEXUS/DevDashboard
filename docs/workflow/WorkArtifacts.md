@@ -19,8 +19,8 @@ The skills name what they work with by role, never by level, file or model name.
 |---|---|---|
 | Item | plan | The piece of work as a whole, on its own work branch. |
 | Review level | story | Ends in a human review; the point where the design may be re-evaluated. |
-| Merge level | plan | Ends in one merge request into its merge target, readied by `/workflow-merge-prep` and opened by the developer. |
-| Commit level | task | Ends in exactly one commit on the branch it merges from. |
+| Merge level | task | Ends in one merge request into its merge target, readied by `/workflow-merge-prep` and opened by the developer. |
+| Commit level | issue | Ends in exactly one commit on the branch it merges from. |
 | Execution level | issue | What one agent executes in one sitting; records a suggested model and effort, and an execution mode. |
 
 [The ladder](#the-ladder) defines each level. An item's top level is the highest its magnitude reaches. [Merge configuration](#merge-configuration) says which levels may hold the merge and commit roles.
@@ -68,8 +68,8 @@ Tracker states (`stub`, `refined`, `in-progress`, `blocked`, `review`, `done`) a
 | `/workflow-design` | `item.md` + `findings.md` | `design.md` and a confirmed magnitude, or a no-op resolution |
 | `/workflow-breakdown` | `design.md` | `progress.md` and the level documents |
 | `/workflow-execute` | `progress.md` | One commit per commit-level entry, the tracker kept true, `implementation-notes.md`, merge-level entries brought to merge-ready |
-| `/workflow-merge-prep` | A merge-ready branch | The same branch integrated with its target, cleaned, reviewed and verified, its merge-level entry closed on the tracker, ready for the developer's MR |
-| `/workflow-consolidate` | An item whose work is all merged or merge-ready and whose stories are reviewed | Open entries resolved, lasting content in the project documents, assumptions locked by tests, scaffolding retired, the folder deleted or archived |
+| `/workflow-merge-prep` | A merge-ready branch, once per merge | The same branch integrated with its target, cleaned, reviewed and verified, its merge-level entry closed on the tracker, ready for the developer's MR |
+| `/workflow-consolidate` | An item whose merges into its work branch are all in and whose stories are reviewed | Open entries resolved, lasting content in the project documents, the whole item reviewed when it took more than one merge, assumptions locked by tests, scaffolding retired, the folder deleted or archived |
 
 Support skills: `/post-agentic-work-review` (self-review before reporting a commit-level entry done) and `/mr-challenge` (questions on the developer's PR description, also called by merge prep).
 
@@ -103,10 +103,10 @@ The merge and commit levels are a project choice made here, never in a skill. Tw
 
 | Configuration | Merge level | Commit level | Branches |
 |---|---|---|---|
-| Item merge (current) | plan | task | One work branch `<item>` from the merge target. Every task is one commit on it, and the item is one MR at the end. |
-| Task merge | task | issue | The work branch `<item>` is the item's integration branch. Each task gets its own branch `<item>--<task id>` from `<item>`, each issue is one commit on it, and each task is one MR into `<item>`. The task's test steps, tracker marks and implementation notes go in one closing bookkeeping commit on the task branch. The item's branch then needs its own MR into the merge target, readied by merge prep after consolidation. |
+| Item merge | plan | task | One work branch `<item>` from the merge target. Every task is one commit on it, and the item is one MR at the end. |
+| Task merge (current) | task | issue | The work branch `<item>` is the item's integration branch. Each task gets its own branch `<item>--<task id>` from `<item>`, each issue is one commit on it, and each task is one MR into `<item>`. The task's test steps, tracker marks and implementation notes go in one closing bookkeeping commit on the task branch. The item's branch then needs its own MR into the merge target, readied by merge prep after consolidation. |
 
-Whatever the configuration, the item's top level must not sit below the merge level: a `task` item under task merge is one MR, and its issues are its commits.
+Whatever the configuration, the item's top level must not sit below the merge level. An item whose top level is the merge level is a **single-merge item**: its work branch is its one merge-level branch and goes straight to the merge target (a `task` item under task merge, every item under item merge). Any other item is a **multi-merge item**: its merge-level entries merge into its work branch, and the work branch takes one last merge into the merge target.
 
 ## Item folder
 
@@ -152,8 +152,8 @@ Its body says what the work is for, in a short paragraph. Nothing that changes w
 1. **Intake.** `/workflow-prep` confirms the merge target, creates the work branch `<item>` from it, and creates `$ACTIVE_WORK_ROOT/<item>/` on that branch. If the work comes from `$BACKLOG_ROOT/<item>/`, Claude moves it into `$ACTIVE_WORK_ROOT` in the same step and rewrites every reference to the old path. Branches and commits follow `version-control.md`.
 2. **Design** and **breakdown** add their documents to the folder, each committed on the work branch.
 3. **Execution.** Each finished commit-level entry is one commit. When every child of a merge-level entry is done, it is merge-ready. When all the tasks of a story are done, the story waits for the developer's review.
-4. **Merge prep.** `/workflow-merge-prep` readies each merge-ready branch for the developer's MR and closes its merge-level entry on the tracker.
-5. **Consolidation.** `/workflow-consolidate` resolves every open entry, moves whatever outlives the work into the project documents, locks the item's assumptions with tests, retires scaffolding, updates the development status and roadmap, and proposes deleting the folder (the default when nothing is worth keeping) or archiving it to `$ACTIVE_WORK_ROOT/archive/<item>/` with the reason recorded in `item.md`. It acts only on the developer's explicit answer. Under task merge, the item's branch then goes through merge prep for its own MR.
+4. **Merge prep.** `/workflow-merge-prep` runs once per merge: it readies each merge-ready branch for the developer's MR and closes its merge-level entry on the tracker. A single-merge item's one merge prep runs on its work branch before consolidation.
+5. **Consolidation.** `/workflow-consolidate` closes the item, whatever its size. It resolves every open entry, moves whatever outlives the work into the project documents, reviews the whole item and retires scaffolding when the item took more than one merge (a single merge's prep already saw the whole item), locks the item's assumptions with tests, updates the development status and roadmap, and proposes deleting the folder (the default when nothing is worth keeping) or archiving it to `$ACTIVE_WORK_ROOT/archive/<item>/` with the reason recorded in `item.md`. It acts only on the developer's explicit answer. A multi-merge item's work branch then goes through its final merge prep for its own MR.
 
 ## No-op conditions
 
@@ -193,11 +193,11 @@ It deletes the marker when the run ends, whether the run finished or stopped at 
 
 **Routine: proceeds without waiting.**
 
-- The usage-budget question: the run proceeds and stops cleanly at the end of the current commit-level entry.
+- The usage-budget question: the run proceeds and stops cleanly at the end of the current task.
 - Authorizing the dispatch of a wave or a breakdown layer, and the stated cost of verification batches.
 - Creating a branch the naming scheme names, from the branch the policy says it is cut from.
 - Committing on the item's branches, one commit per commit-level entry, with a message as `version-control.md` describes.
-- Bringing the merge target into the item's branch (`git merge <target>`), and, under task merge, merging a merge-ready task branch into `<item>`.
+- Bringing the merge target into the item's branch (`git merge <target>`), and merging a readied merge-level branch into `<item>`.
 - Deleting branches and worktrees the run itself created, once their work is in.
 - Asking whether the last task's manual test steps were run: the run proceeds and lists every task whose manual test steps are still pending in its final report.
 - Taking up the next task once one is finished, until a hard gate, the end of the budget or the marker's expiry.
@@ -219,7 +219,7 @@ At a hard gate the run finishes what is coherent, deletes the marker, and ends w
 
 ## Merge prep
 
-What `/workflow-merge-prep` runs over a merge-ready branch:
+What `/workflow-merge-prep` runs over a merge-ready branch. The review rows cover the diff against the target, except on a multi-merge item's final merge prep: every merge into the work branch was reviewed by its own prep and the whole item by consolidation, so review and cleanup cover only what no earlier review saw (the commits made since the last merge into the work branch, and what integrating the target changed). Validation and seams always cover everything.
 
 | Check | How |
 |---|---|

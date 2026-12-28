@@ -28,18 +28,20 @@ Resolve before anything else.
 
 ## 1. Select the task
 
-Under task merge, fetch first; if the remote work branch is ahead of the local one, a task MR was merged there: ask to pull it (unattended, report it and stop) before reading. Open the tracker and nothing else. Bring it current as the tracker's catching-up section says.
+For a multi-merge item, fetch first; if the remote work branch is ahead of the local one, a merge-level MR was merged there: ask to pull it (unattended, report it and stop) before reading. Open the tracker and nothing else. Bring it current as the tracker's catching-up section says.
 
 Before selecting, ask whether the manual test steps of the last finished task have been run and passed. If they have not, stop: they are run first, and any failure is fixed in that task's scope before a new task starts. Unattended, do not ask: proceed, and list that task's steps as pending in the final report.
 
 In id order, take the first task that is `refined` or `in-progress`, not `blocked`, with at least one `refined` child that nothing blocks. That task is this run's unit. Where the task is the merge level, create its branch from the item's work branch under the name the policy gives it (asking first when attended), or switch to it if it exists and re-read the tracker there, since the task's marks live on its branch until it merges. Do all of the task's work there.
+
+Where the item's top level is the task level, the item itself is the task: the run's unit is the whole item, its issues are the tracker's top rows, its branch is the work branch, and its test steps go in the tracker's `Test steps` section, since it has no task document.
 
 If there is none, do not descend into documents to find work. Resolve why:
 
 - The next open entry is a `stub`: the work is not broken down that far. Point at `/workflow-breakdown` and stop.
 - Everything open is blocked: report the blockers as the tracker records them, and stop.
 - A review-level entry is in `review`: stop. Its review is the developer's gate.
-- Every task is done or merge-ready: point at `/workflow-merge-prep` for a merge-ready task branch, or for the item's work branch when the tracker has no merge-prep note for it under item merge; otherwise at `/workflow-consolidate`. Stop.
+- Every task is done or merge-ready: point at `/workflow-merge-prep` for a merge-ready merge-level branch, or for a single-merge item's work branch when the tracker has no merge-prep note for it; otherwise at `/workflow-consolidate`. Stop.
 
 ## 2. Read the task
 
