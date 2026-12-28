@@ -6,3 +6,7 @@ This file holds the rules specific to this project. The general rules are the ot
 
 - Desktop: csharp, nuget, tests with xunit.
 - Use only the package manager listed for each part.
+
+## Command output
+
+- Run build, test, format and other verbose commands through `node .claude/tooling/run-quiet.mjs <command>`. It prints one line when the command passes, plus any warnings, and the full output goes to `.claude/logs/`. Read the log only when the summary is not enough.
