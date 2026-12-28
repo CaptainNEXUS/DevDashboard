@@ -9,6 +9,13 @@
     "TRACKER_LANG": "es",
     "WORKFLOW_FANOUT": "allowed"
   },
+  "skillOverrides": {
+    "workflow-prep": "user-invocable-only",
+    "workflow-design": "user-invocable-only",
+    "workflow-breakdown": "user-invocable-only",
+    "workflow-execute": "user-invocable-only",
+    "workflow-end": "user-invocable-only"
+  },
   "attribution": {
     "commit": "",
     "pr": "",
