@@ -150,8 +150,8 @@ Technical decisions approved while designing DevDashboard in Project Architect. 
 
 **Choice:** Build output goes to `build/<Project>/` and intermediates to `intermediates/obj/<Project>/`, set in `Directory.Build.props`. Source folders hold no `bin/` or `obj/`.
 
-## ADR-023 — Claude Code files in the solution
+## ADR-023 — Non-code folders in the solution
 
 **Status:** Approved
 
-**Choice:** `.claude/ClaudeInstrumentation.csproj` uses the `Microsoft.Build.NoTargets` SDK (version pinned in `global.json`) to show `.claude/` in the IDE with a wildcard. It builds nothing and leaves out machine-local files (`*.local.*`, `worktrees/`).
+**Choice:** Folders without code are shown in the IDE by projects that use the `Microsoft.Build.NoTargets` SDK (version pinned in `global.json`) and include their files with a wildcard: `.claude/ClaudeInstrumentation.csproj` and `docs/Documentation.csproj`. They build nothing. Their shared settings live in `Directory.Build.props`, applied when `UsingMicrosoftNoTargetsSdk` is true. The `.claude/` project leaves out machine-local files (`*.local.*`, `worktrees/`).

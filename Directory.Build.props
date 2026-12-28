@@ -23,6 +23,13 @@
     <BaseOutputPath>$(MSBuildThisFileDirectory)build/$(MSBuildProjectName)/</BaseOutputPath>
   </PropertyGroup>
 
+  <!-- Projects that only show files in the solution: no default items and no generated C# files. -->
+  <PropertyGroup Condition="'$(UsingMicrosoftNoTargetsSdk)' == 'true'">
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+  </PropertyGroup>
+
   <ItemGroup>
     <EditorConfigFiles Include="$(MSBuildThisFileDirectory).editorconfig" />
   </ItemGroup>
