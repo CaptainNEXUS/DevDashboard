@@ -1,0 +1,13 @@
+<Solution>
+  <Project Path=".claude/ClaudeInstrumentation.csproj" />
+  <Folder Name="/src/">
+    <Project Path="src/presentation/Presentation.csproj" />
+    <Project Path="src/application/Application.csproj" />
+    <Project Path="src/domain/Domain.csproj" />
+    <Project Path="src/infrastructure/Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/application_tests/ApplicationTests.csproj" />
+    <Project Path="tests/domain_tests/DomainTests.csproj" />
+  </Folder>
+</Solution>

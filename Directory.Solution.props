@@ -1,0 +1,2 @@
+<!-- Empty so that MSBuild does not use the one of a parent folder. -->
+<Project />

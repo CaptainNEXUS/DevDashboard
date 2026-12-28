@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "files": {
+    ".claude/skills/mr-challenge/SKILL.md": "5306443058334147918c9c3088234ce68d688a1f404816a76e9e85f75f58bf7d",
+    ".claude/skills/post-agentic-work-review/SKILL.md": "ee92e4773a9f6273a7b8f9e03bcf2c917cc7373d7ce3d6b2ba7a522b2360da20",
+    ".claude/skills/workflow-breakdown/SKILL.md": "c98b7e4b878814bc5a38ed2d2f7188293c7416ca749d759b04b8fa9d8ae10af4",
+    ".claude/skills/workflow-design/SKILL.md": "3cc1b3d5d7baeb5e34638fb6b14f9ef57b1e4200849c437e612031e904d1871e",
+    ".claude/skills/workflow-end/SKILL.md": "f92e4b03829ac4272187e7c9abbaeb8a5b4c92dfcad9dc1fdb6e0313f754858c",
+    ".claude/skills/workflow-execute/SKILL.md": "00c41967fcab7e7eb0b86068458eb2d79c69adfc8fa2aa19c26e0dda55815647",
+    ".claude/skills/workflow-prep/SKILL.md": "14e817f297327598d61f7fa3ea19679e97d982979e23acbb965632a49cc6bdc4",
+    ".claude/tooling/PROJECT_TRACKER.template.html": "8f8f00f6bd214841f96a58b818838229cb56169a3bbc2929af6d3d0c5d204c52",
+    ".claude/tooling/generate-project-map.mjs": "59682a7c70324f5f0eb6d20a4e6c1b83af45ed11ded50cf04d3a7d5ead585b6c",
+    ".claude/tooling/generate-project-tracker.mjs": "1bc06e76c9aba9dccd2f52df0b489abf3dec0e07fec7ddecb848e01be8f17f42",
+    ".claude/tooling/log-usage.mjs": "4ab5c6f220004ff3ed3edd456947ceea7bed17d5bb403c3954d974aef6c65998",
+    ".claude/tooling/metrics.mjs": "9ad5cbd75aafc50c62017922daec602b0c97d88faf610b8f4af5b0e8d90a2358",
+    ".claude/tooling/plans-reader.mjs": "d9b05d5eab8ab2f083c0b6886f131c18dffa81bdbd71bf10791d6d07eb198814",
+    ".claude/tooling/price-table.mjs": "ffa733cbe710a4821c91f82a4dd807b48d371bfc73e8e97532cfd439aed927ab",
+    ".claude/tooling/roadmap-parser.mjs": "98351c3fc2074df479af5e07c73bf064a6f0ce99336f03edd89902e861ef09ba",
+    ".claude/tooling/session-reminders.mjs": "f6bca9fa810de138b6f88a12d456cd367e93a42302f7491c7ec756569d60c034",
+    ".claude/tooling/statusline.mjs": "df0adc9ad6920e4cb7d46569ef538686ff8623f789ce2f7099a0600b2c15a94a",
+    ".claude/tooling/tracker-config.mjs": "4667b03b9c053d81768566510ed91f13a77c7a27459a2ccb07b2e286c9de501c",
+    ".claude/tooling/tracker-text.mjs": "cd5c89fc9f4b3651aaf7527f69704bd2e5ab7c93b0c5164a88550c98d09b114f",
+    ".claude/tooling/usage-attribution.mjs": "6adfbb30e57756591ea6a2ea25d844d5e8930ff827d2fb290f7d46c4b6f83ffa",
+    ".claude/tooling/usage-records.mjs": "d51416e402184628a5f1e18616027949580a4c145839262ef978253a98c7b661",
+    "docs/workflow/DesignInterrogation.md": "da82b8ba8ed490603c43f1cef4fbe7f6bad5583978a904b451ad227c99afc7f5",
+    "docs/workflow/IssueTemplate.md": "e16a6c4eae8d4f16f6479feb094eb829e3573b1e2b520b80f937a3ee49ad4baa",
+    "docs/workflow/ProgressTracking.md": "88e969e2961f8efc1bb996cfa15b02e0a3e390d6aa6dd63eae8b6760c47aed4b",
+    "docs/workflow/StoryTemplate.md": "f9950e90e63ff037c531f8d2bcc139bdc17c09c6c720432fc8820a8275da6dca",
+    "docs/workflow/TaskTemplate.md": "aee037f996336efdecae979d5fb22655240bbbf89877405dab298a0bff0af57b",
+    "docs/workflow/WorkArtifacts.md": "45faaebd5de949915bfe13cca3df473d24ee3c0d51cd6c4a071a6dc776075dd8",
+    "docs/workflow/WorkMagnitude.md": "b77fb23febd61c40eebe496a9024ae67686cdd31ca5afa5d42261ccb2f9bd329"
+  }
+}

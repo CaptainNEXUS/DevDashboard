@@ -1,0 +1,58 @@
+{
+  "env": {
+    "WORKFLOW_POLICY": "docs/workflow/WorkArtifacts.md",
+    "ACTIVE_WORK_ROOT": ".plans",
+    "BACKLOG_ROOT": "docs/backlog",
+    "ROADMAP_DOC": "docs/ROADMAP.md",
+    "DEV_STATUS_DOC": "docs/DEVELOPMENT_STATUS.md",
+    "USAGE_LOG": ".claude/usage.local.jsonl",
+    "TRACKER_LANG": "es",
+    "WORKFLOW_FANOUT": "allowed"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/statusline.mjs\""
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/generate-project-tracker.mjs\" --hook"
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/generate-project-map.mjs\" --hook"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/log-usage.mjs\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/tooling/session-reminders.mjs\""
+          }
+        ]
+      }
+    ]
+  }
+}
