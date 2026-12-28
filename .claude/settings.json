@@ -14,7 +14,8 @@
     "workflow-design": "user-invocable-only",
     "workflow-breakdown": "user-invocable-only",
     "workflow-execute": "user-invocable-only",
-    "workflow-end": "user-invocable-only"
+    "workflow-merge-prep": "user-invocable-only",
+    "workflow-consolidate": "user-invocable-only"
   },
   "attribution": {
     "commit": "",
