@@ -52,9 +52,8 @@ Record each resolution in the tracker's Notes, one line each, and leave the entr
 Read the tracker's Notes, `implementation-notes.md`, the design document and the findings. Write the item's final state into its permanent homes, assuming the folder will not be there to consult later. Propose, as one list grouped by destination:
 
 - **Current state:** the systems the item altered or introduced, as they now stand, to the documentation root (`docs/architecture/` and its index): current state, not a history of the change.
-- **Design intent** that is still true: to the design intent location. The design document is scoped to the item and goes with it, so whatever the project should keep is moved, not copied.
+- **Design** that is still true: the design document is scoped to the item and goes with it, so whatever the project should keep moves to the documentation root or the decisions document, not copied.
 - **Decisions** taken during design or execution that no project document holds yet: to the decisions document.
-- **Terms** the work introduced or redefined: to the glossary.
 - **Problems solved with a verified fix:** to the troubleshooting document, if the project names one.
 - **What `implementation-notes.md` carries** that a future reader of the code needs: to the document of the system it concerns.
 - **Debt the work found and left**, from the Notes and the implementation notes: to the debt register, or reported as prose without one.

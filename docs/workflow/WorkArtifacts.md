@@ -49,7 +49,7 @@ Tracker states (`stub`, `refined`, `in-progress`, `blocked`, `review`, `done`) a
 | Validation | The commands the project's `CLAUDE.md` lists to build, check and test it. Where it lists none, ask. |
 | Protected branch | `main`. No agent writes to it, by commit or by merge, attended or not. |
 | Default merge target | `main`. Prep confirms the item's merge target with the developer and records it on `item.md`. |
-| Project documents | Roadmap, development status, decisions, debt register, documentation root, design intent location and glossary (the project's domain terms and the words to avoid), as the project's `CLAUDE.md` names them. Where it names no debt register, report debt as prose and ask before creating one. |
+| Project documents | Roadmap, development status, decisions, troubleshooting, debt register and documentation root, as the project's `CLAUDE.md` names them. Where it names no debt register, report debt as prose and ask before creating one. |
 | Merge-prep checklist | [Merge prep](#merge-prep). |
 | Correctness stakes | [Correctness stakes](#correctness-stakes). |
 | Unattended-run rules | [Unattended runs](#unattended-runs). |
@@ -71,7 +71,7 @@ Tracker states (`stub`, `refined`, `in-progress`, `blocked`, `review`, `done`) a
 | `/workflow-merge-prep` | A merge-ready branch, once per merge | The same branch integrated with its target, cleaned, reviewed and verified, its merge-level entry closed on the tracker, ready for the developer's MR |
 | `/workflow-consolidate` | An item whose merge-level entries are all done and whose stories are reviewed | Open entries resolved, lasting content in the project documents, the whole item reviewed when it took more than one merge, assumptions locked by tests, scaffolding retired, the folder deleted or archived |
 
-Support skills: `/post-agentic-work-review` (self-review before reporting a commit-level entry done) and `/mr-challenge` (questions on the developer's PR description, also called by merge prep).
+Support skills: `/post-agentic-work-review` (self-review before reporting a commit-level entry done) and `/mr-challenge` (questions on the developer's MR description, also called by merge prep).
 
 Every `/workflow-*` skill takes `afk` as a last argument for an [unattended run](#unattended-runs).
 
@@ -177,7 +177,7 @@ Its body says what the work is for, in a short paragraph. Nothing that changes w
 
 ## No-op conditions
 
-A request may resolve without being executed. Each condition leaves exactly these artifacts:
+A request may resolve without being executed. That is the developer's decision: the skill presents the condition and its evidence, and writes the resolution below only on the developer's word, on the branch they name. Removing the item (its folder and work branch) is the developer's, by hand; where the plan was already merged into the target, they revert it or delete it in a closing change. Each condition's resolution:
 
 | Condition | When | Resolution |
 |---|---|---|
@@ -227,7 +227,7 @@ It deletes the marker when the run ends, whether the run finished or stopped at 
 **Hard gates: the run stops, reports and waits, even unattended.**
 
 - Any write to the protected branch, by commit or by merge. The hook denies it regardless.
-- `push`, `pull`, `reset`, and merging a pull request on the remote.
+- `push`, `pull`, `reset`, and merging a merge request on the remote.
 - The MR description, which is the developer's.
 - Content decisions: the prep checkpoint, the design convergence and every design-review concern, naming the top layer and confirming each breakdown layer, and confirming what consolidation moves, deletes or archives.
 - An `HITL` issue.
@@ -243,7 +243,7 @@ What `/workflow-merge-prep` runs over the work branch, on its diff against the m
 
 | Check | How |
 |---|---|
-| Whole-diff review | `/code-review` over the diff against the merge base, at the tier above the one the entry's issues executed at. |
+| Whole-diff review | `/code-review` over the diff against the merge base, at one effort level above the highest `suggested_effort` among the merge's issues: low → medium, medium → high, high → xhigh. Never max unless the developer asks for it. |
 | Self-review pass | `/post-agentic-work-review` rules for comments and the project rules, over the same diff. |
 | Validation | Every command the project's `CLAUDE.md` lists under Verify, after the build. |
 | Seams | The layer boundaries in the architecture rule (`architecture.md`) hold; dependencies point the way it says; new behaviour that changes a documented system is reflected in `docs/architecture/`. |

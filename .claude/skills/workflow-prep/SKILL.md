@@ -17,7 +17,7 @@ Resolve before anything else, silently where the project establishes them, askin
 
 - **`$WORKFLOW_POLICY`**: read it and, of the files it links, only the magnitude scale. It gives the magnitude scale, the documents and their names, the naming scheme, the merge configuration, the no-op conditions, the unattended-run rules and the model tiers. If it is unset, ask for it; if the project has no policy, say so and stop.
 - **`$BACKLOG_ROOT`** and **`$ACTIVE_WORK_ROOT`**: the proposed-work and active-work locations, with the defaults the policy states.
-- **Project documents**: the roadmap, the debt register, the documentation root, the design intent location and the glossary, as the policy's Roles section says to resolve them. Without a debt register, blocking debt is reported as prose.
+- **Project documents**: the roadmap, the debt register and the documentation root, as the policy's Roles section says to resolve them. Without a debt register, blocking debt is reported as prose.
 - **Default merge target** and **long-term tracker**: from the policy's Roles section. Where the policy defines no long-term tracker, skip every step that mentions it.
 - **`$WORKFLOW_FANOUT`**: whether research may be delegated to subagents, as the policy defines its values.
 - **`afk`**: whether this run is unattended, from the last argument; attended by default. Unattended, follow the policy's unattended-run rules. Prep's checkpoint is a content decision, so an unattended prep researches, presents the checkpoint as its report, and stops there.
@@ -50,8 +50,7 @@ Read until the gate questions are answered with file-level evidence, then stop. 
 
 - `$BACKLOG_ROOT`, its resolved proposals and `$ACTIVE_WORK_ROOT`, for work that touches this. Report every relation found, not only an exact match: the same work already proposed, partial overlap, a prerequisite that must land first, something this would block. There may be several.
 - The debt register, for entries that obstruct the change.
-- The documentation root and the design intent location, for stated intent this change would contradict or fulfil.
-- The glossary, for the terms the request uses: a term it lacks, or one used against its definition, is recorded in the findings.
+- The documentation root and the decisions document, for stated intent this change would contradict or fulfil.
 
 **Fan-out.** The sweeps run in the main conversation: they search known locations. Where fan-out is allowed, delegate the code research as two dispatches: locating what exists and where on the light tier, judging whether it is the right shape and meets the need on the standard tier. Without fan-out, research in the main conversation and keep the reading narrow.
 
@@ -71,7 +70,7 @@ Present in the conversation, not on disk:
 
 Where research found a missing foundation, ask the question that decides the outcome: is closing that gap part of this work? A yes usually raises the magnitude. A no makes this a no-op blocked on the foundation.
 
-If a gate question could not be answered, say which and stop. Give the developer a short account to take to whoever can resolve it, carrying the evidence the research did establish, not only the obstruction's name. Create nothing.
+If a gate question could not be answered, say which and stop. Give the developer a short account of what is missing, carrying the evidence the research did establish, not only the obstruction's name. Create nothing.
 
 State which step follows and why: a no-op goes to 4b, naming the policy's no-op condition reached; anything else goes to 4a. Where the research supports a no-op but the developer's account does not, say so and let them decide.
 
@@ -90,13 +89,12 @@ Write nothing else: not the design, not any level of the breakdown and not the t
 
 ## 4b. The work is a no-op
 
-Nothing has been written to disk at this point.
+Nothing has been written to disk at this point, and no work branch exists.
 
-Resolve against the no-op condition named at the checkpoint, producing every artifact the policy prescribes for it and no others. A condition may call for more than one.
+The no-op is the developer's decision. Present the resolution the policy prescribes for the condition named at the checkpoint, every artifact it calls for and no others, and write it only on the developer's word, on the branch they name.
 
 - A resolution that references something existing (a proposed item, a debt entry, a dependency) names it by its identifier instead of restating it.
 - A new debt register entry outlives the item and is read by people without this context: where fan-out is allowed, delegate it to the strong tier; otherwise write it in place. Either way, it is the last thing prep does.
-- An account for the developer to carry to their team is evidenced, not impressionistic.
 
 Where an item folder already exists from earlier work on this request, tell the developer it is no longer needed once its material is distilled into the resolution, and leave its removal to them.
 

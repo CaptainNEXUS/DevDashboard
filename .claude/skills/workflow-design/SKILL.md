@@ -17,7 +17,7 @@ Resolve before anything else.
 
 - **`$WORKFLOW_POLICY`**: read it and, of the files it links, only the design questions and the magnitude scale. Its Roles section resolves the documents this skill names (item document, findings, design notes, design document, design review), the design questions with the families and the required sections of the design document, the magnitude scale, the no-op conditions, the unattended-run rules and the model tiers. If the policy does not establish the question families, ask for them and do not improvise a set.
 - **`$BACKLOG_ROOT`** and **`$ACTIVE_WORK_ROOT`**: the proposed-work and active-work locations.
-- **Project documents**: the design intent location, the debt register and the glossary, as the policy's Roles section says to resolve them.
+- **Project documents**: the decisions document, the documentation root and the debt register, as the policy's Roles section says to resolve them.
 - **`$WORKFLOW_FANOUT`**: whether verification and the design review may be delegated to subagents, as the policy defines its values.
 - **`afk`**: whether this run is unattended, from the last argument; attended by default. Interrogation needs the developer, so an unattended design says so and stops without writing anything.
 - **Usage budget**: ask, as one multiple-choice question, whether what remains covers this whole stage. If it does not, stop before writing anything.
@@ -28,7 +28,7 @@ Choose every subagent's tier by what it costs to be wrong, as the policy's model
 
 Check that the current branch is the item's work branch; if it is not, switch to it, and if it does not exist, stop and ask. Read the item document and the findings. Do not re-establish what they already record.
 
-Before asking anything, note privately: parts of the intent that state a wish rather than a checkable state, scope boundaries never stated, decisions presented as obvious, claims the findings do not cover, and terms that are missing from the glossary or used against it.
+Before asking anything, note privately: parts of the intent that state a wish rather than a checkable state, scope boundaries never stated, decisions presented as obvious, and claims the findings do not cover.
 
 Open the design notes in the item folder, in two parts: one section per question family, then the list of required design document sections with a status each (`settled`, `short`, `parked`). The notes are kept through the design review and deleted when it is settled.
 
@@ -77,12 +77,11 @@ Record the confirmed magnitude on the item document, replacing what it held. Kee
 
 ## 5b. The work is a no-op
 
-Resolve against the no-op condition named at convergence, producing every artifact the policy prescribes for it and no others.
+The no-op is the developer's decision. Present the resolution the policy prescribes for the condition named at convergence, every artifact it calls for and no others, and write it only on the developer's word, on the branch they name.
 
 - A new debt register entry outlives the item and is read by people without this context: where fan-out is allowed, delegate it to the strong tier.
-- An account for the developer to carry to their team is evidenced, not impressionistic.
 
-Then tell the developer the item folder and the work branch are no longer needed and leave their removal, and any decision to stage or escalate, to them.
+Then tell the developer the item folder and the work branch are no longer needed. Removing them is theirs, by hand, and so is reverting the plan if it was already merged into the target.
 
 ## 6. Design review
 
@@ -99,7 +98,6 @@ Put each concern to the developer. Nothing is applied without their decision, wi
 When every concern is resolved:
 
 - Delete the design notes.
-- If the design intent will outlive the work, say so and recommend moving it to the design intent location. Terms the design introduced or redefined are recommended for the glossary the same way. The move is the developer's call.
 - Commit the design document and the item document on the work branch, as `version-control.md` says.
 
 Write nothing else: not any level of the breakdown and not the tracker.

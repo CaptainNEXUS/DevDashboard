@@ -6,7 +6,7 @@ argument-hint: <item name> [afk]
 
 # Workflow Merge Prep
 
-Take a branch that execution left merge-ready and make it something a reviewer can learn from: current with its target, free of trial and scaffolding, reviewed as a whole, and understood well enough that the developer can write the MR from it. The aim is team comprehension of what the merge introduces, not a smaller diff.
+Take a branch that execution left merge-ready and make it something a reviewer can learn from: current with its target, free of trial and scaffolding, reviewed as a whole, and understood well enough that the developer can write the MR from it. The aim is that whoever reviews the merge understands what it introduces, not a smaller diff.
 
 **Input:** the item's work branch at a merge-ready point that passes validation on its own: a task's merge, a single-merge item's one merge, or a multi-merge item's last merge after consolidation. Do not assume cleanup, simplification or whole-diff review has run; assume it has not.
 **Output:** the same branch, integrated with its target, cleaned, reviewed and verified, with its merge-level entry closed on the tracker, ready for the developer to open the MR. It never writes the MR description and never writes to the protected branch.
@@ -19,7 +19,7 @@ Resolve before anything else.
 - **The item folder**: `$ACTIVE_WORK_ROOT/<item>`.
 - **The branch and its target.** The item's work branch, and the merge target on the item document. Merge prep creates no branch except a staged task branch (step 8). If the current branch is not the work branch, switch to it.
 - **The merge base**: the newest staged task branch not yet merged into the target, or the target when there is none, as the policy's staging section says. Every diff below is against it.
-- **Implementation tier**: the highest model and effort the branch's issues executed at, from their documents. Review runs a tier above it.
+- **Review effort**: one step above the highest `suggested_effort` among the merge's issues, as the policy's merge-prep checklist maps it. Execution only lowers a suggestion on its own, so this stays above what actually ran.
 - **`afk`**: whether this run is unattended, from the last argument; attended by default. Unattended, write the policy's marker unless the calling run already holds one, follow its unattended-run rules, and delete the marker at the end if this run wrote it. The hand-off still stops for the developer.
 - **Usage budget**: ask, as one multiple-choice question, whether what remains covers this whole stage. If it does not, stop before changing anything.
 
@@ -44,7 +44,7 @@ Run the validation again. Removing supposedly dead code is where behaviour is lo
 
 ## 4. Review the whole
 
-Run the policy's merge-prep checklist over the boundary: the whole-diff review at a tier above the implementation tier, the self-review pass, and the security review where the checklist calls for it. Run the tools it names; do not build a second reviewer around them. Reviewing the whole merge at once catches what per-entry review could not see.
+Run the policy's merge-prep checklist over the boundary: the whole-diff review at the review effort, the self-review pass, and the security review where the checklist calls for it. Run the tools it names; do not build a second reviewer around them. Reviewing the whole merge at once catches what per-entry review could not see.
 
 Address the findings. A finding outside the boundary, or one that would change the design, is not fixed here: it is surfaced as discovered work, as `/workflow-execute` describes, and the developer decides. Unattended, it goes in the report. After any code change, run the validation again before moving on.
 
