@@ -1,3 +1,12 @@
+---
+paths:
+  - "src/**"
+  - "tests/**"
+  - "scripts/**"
+  - ".claude/tooling/**"
+  - "**/.env.example"
+---
+
 # Development
 
 - Write code, identifiers and comments in English.

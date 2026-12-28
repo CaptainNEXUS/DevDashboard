@@ -1,3 +1,11 @@
+---
+paths:
+  - "src/**"
+  - "tests/**"
+  - "docs/architecture/**"
+  - "docs/DECISIONS.md"
+---
+
 # Architecture
 
 - Respect the documented and approved architecture and technical decisions.

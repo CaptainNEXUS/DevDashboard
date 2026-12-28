@@ -6,9 +6,6 @@
 - You may freely run query commands (`status`, `log`, `diff`, `branch`, `fetch`).
 - `main` belongs to the developer: do not commit to `main` or run commands that modify it.
 - Commit only when the developer explicitly authorizes it for that work. Finishing or verifying a task is not authorization, and an earlier authorization does not extend to later commits.
-- Right before each commit, check the current branch (`git branch --show-current`). If it is `main` or does not match the task, stop.
 - One commit per finished task (in the workflow, one per task), never one per adjustment. The message explains what changed and why.
-- Never merge anything, on any branch: no `merge`, no `rebase` onto another branch, no squash, no `gh pr merge`. Integration is the developer's responsibility.
-- Only exception: commits a subagent made in its own worktree are integrated into the working branch with `cherry-pick`, and then that worktree and its branch are deleted without asking for authorization (see `subagents.md`).
-- Outside that exception, ask for authorization before running `push`, `pull`, `reset`, `cherry-pick` or deleting branches.
+- Never merge anything: integration is the developer's responsibility. Hooks deny merges and rebases, and ask before commits, `push`, `pull`, `reset`, `cherry-pick` and creating or deleting branches.
 - The developer writes the PR description. Do not write it or offer to write it; if asked what changed, answer in the conversation.
