@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.Build.NoTargets">
+
+  <!-- Shows the project documentation in the solution. Builds nothing. -->
+  <ItemGroup>
+    <None Include="**/*" Exclude="$(MSBuildProjectFile)" />
+  </ItemGroup>
+
+</Project>

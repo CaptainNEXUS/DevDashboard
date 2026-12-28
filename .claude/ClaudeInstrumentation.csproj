@@ -1,13 +1,6 @@
 <Project Sdk="Microsoft.Build.NoTargets">
 
   <!-- Shows the Claude Code rules, skills, hooks and tooling in the solution. Builds nothing. -->
-  <PropertyGroup>
-    <EnableDefaultItems>false</EnableDefaultItems>
-    <!-- Turns off the C# files the shared settings would generate for a project with no code. -->
-    <ImplicitUsings>disable</ImplicitUsings>
-    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
-  </PropertyGroup>
-
   <ItemGroup>
     <None Include="**/*" Exclude="$(MSBuildProjectFile);**/*.local.*;worktrees/**;**/.gitkeep" />
   </ItemGroup>

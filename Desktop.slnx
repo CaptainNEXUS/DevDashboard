@@ -1,5 +1,6 @@
 <Solution>
   <Project Path=".claude/ClaudeInstrumentation.csproj" />
+  <Project Path="docs/Documentation.csproj" />
   <Folder Name="/src/">
     <Project Path="src/presentation/Presentation.csproj" />
     <Project Path="src/application/Application.csproj" />
