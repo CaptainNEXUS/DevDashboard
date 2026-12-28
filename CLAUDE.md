@@ -38,7 +38,7 @@ Single-part project at the repository root.
 
 ## 5. Rules
 
-Claude Code loads `.claude/rules/` automatically. The general rules are copies of Project Architect's rules (version 136acd7d3b6d); `project.md` holds this project's own rules.
+Claude Code loads `.claude/rules/` automatically. The general rules are English translations of Project Architect's rules (version 136acd7d3b6d); `project.md` holds this project's own rules.
 
 ## 6. Workflows
 

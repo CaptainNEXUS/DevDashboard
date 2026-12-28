@@ -1,12 +1,12 @@
-# Permisos y autorizaciones
+# Permissions and authorizations
 
-- Puedes leer libremente archivos y carpetas dentro del proyecto autorizado.
-- Puedes ejecutar Bash dentro del proyecto autorizado sin aprobación previa. Los permisos de Claude Code los aprueba la desarrolladora en la sesión; el proyecto no los define en `.claude/settings.json`.
-- Para leer, prefiere las herramientas de lectura y búsqueda a Bash.
-- Puedes crear, editar y borrar archivos dentro de `.claude/` sin aprobación previa. Avisa en una línea qué cambias.
-- Puedes trabajar sin aprobación previa en el scratchpad de la sesión: crear, ejecutar, cambiar permisos y borrar sus archivos. También puedes usar `git rm` en el proyecto.
-- Para acceder a archivos o carpetas fuera del proyecto y del scratchpad, solicita autorización.
-- Nunca busques fuera del proyecto: ni `find /`, ni búsquedas en la carpeta personal o por encima de la raíz del repositorio. En macOS, una búsqueda en todo el disco dispara avisos de privacidad.
-- Fuera de esas excepciones, las operaciones destructivas, irreversibles o que puedan causar pérdida de información requieren aprobación previa.
-- Las autorizaciones se limitan al alcance expresamente aprobado.
-- El permiso para ejecutar Bash no implica autorización para actuar fuera del proyecto ni realizar operaciones destructivas.
+- You may freely read files and folders inside the authorized project.
+- You may run Bash inside the authorized project without prior approval. Claude Code permissions are approved by the developer during the session; the project does not define them in `.claude/settings.json`.
+- For reading, prefer the read and search tools over Bash.
+- You may create, edit and delete files inside `.claude/` without prior approval. State in one line what you change.
+- You may work without prior approval in the session scratchpad: create, run, change permissions on and delete its files. You may also use `git rm` in the project.
+- To access files or folders outside the project and the scratchpad, ask for authorization.
+- Never search outside the project: no `find /`, and no searches in the home folder or above the repository root. On macOS, a whole-disk search triggers privacy prompts.
+- Outside those exceptions, destructive or irreversible operations, or those that could cause information loss, require prior approval.
+- Authorizations are limited to the scope expressly approved.
+- Permission to run Bash does not imply authorization to act outside the project or to perform destructive operations.
