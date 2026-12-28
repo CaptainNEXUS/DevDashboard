@@ -19,7 +19,7 @@ The skills name what they work with by role, never by level, file or model name.
 |---|---|---|
 | Item | plan | The piece of work as a whole, on its own work branch. |
 | Review level | story | Ends in a human review; the point where the design may be re-evaluated. |
-| Merge level | task | Ends in one merge request into its merge target, readied by `/workflow-merge-prep` and opened by the developer. |
+| Merge level | task | Ends in one merge of the work branch into the merge target, readied by `/workflow-merge-prep` and opened by the developer. |
 | Commit level | issue | Ends in exactly one commit on the branch it merges from. |
 | Execution level | issue | What one agent executes in one sitting; records a suggested model and effort, and an execution mode. |
 
@@ -69,7 +69,7 @@ Tracker states (`stub`, `refined`, `in-progress`, `blocked`, `review`, `done`) a
 | `/workflow-breakdown` | `design.md` | `progress.md` and the level documents |
 | `/workflow-execute` | `progress.md` | One commit per commit-level entry, the tracker kept true, `implementation-notes.md`, merge-level entries brought to merge-ready |
 | `/workflow-merge-prep` | A merge-ready branch, once per merge | The same branch integrated with its target, cleaned, reviewed and verified, its merge-level entry closed on the tracker, ready for the developer's MR |
-| `/workflow-consolidate` | An item whose merges into its work branch are all in and whose stories are reviewed | Open entries resolved, lasting content in the project documents, the whole item reviewed when it took more than one merge, assumptions locked by tests, scaffolding retired, the folder deleted or archived |
+| `/workflow-consolidate` | An item whose merge-level entries are all done and whose stories are reviewed | Open entries resolved, lasting content in the project documents, the whole item reviewed when it took more than one merge, assumptions locked by tests, scaffolding retired, the folder deleted or archived |
 
 Support skills: `/post-agentic-work-review` (self-review before reporting a commit-level entry done) and `/mr-challenge` (questions on the developer's PR description, also called by merge prep).
 
@@ -101,18 +101,37 @@ An item occupies the ladder from its magnitude down. A `plan` item has stories, 
 
 The merge and commit levels are a project choice made here, never in a skill. Two configurations are supported:
 
-| Configuration | Merge level | Commit level | Branches |
-|---|---|---|---|
-| Item merge | plan | task | One work branch `<item>` from the merge target. Every task is one commit on it, and the item is one MR at the end. |
-| Task merge (current) | task | issue | The work branch `<item>` is the item's integration branch. Each task gets its own branch `<item>--<task id>` from `<item>`, each issue is one commit on it, and each task is one MR into `<item>`. The task's test steps, tracker marks and implementation notes go in one closing bookkeeping commit on the task branch. The item's branch then needs its own MR into the merge target, readied by merge prep after consolidation. |
+Whatever the configuration, an item lives on one work branch `<item>`, cut from its merge target at intake. Every commit lands on it, and each merge takes the work branch into the merge target. The branch survives each merge and is removed by the developer after the item's last one.
 
-Whatever the configuration, the item's top level must not sit below the merge level. An item whose top level is the merge level is a **single-merge item**: its work branch is its one merge-level branch and goes straight to the merge target (a `task` item under task merge, every item under item merge). Any other item is a **multi-merge item**: its merge-level entries merge into its work branch, and the work branch takes one last merge into the merge target.
+| Configuration | Merge level | Commit level | Merges |
+|---|---|---|---|
+| Item merge | plan | task | One, at the end: every item is a single-merge item. |
+| Task merge (current) | task | issue | One per task, then one last merge after consolidation. |
+
+Whatever the configuration, the item's top level must not sit below the merge level. An item whose top level is the merge level is a **single-merge item**: its work branch merges once (a `task` item under task merge, every item under item merge). Any other item is a **multi-merge item**: its work branch merges once per merge-level entry, and once more after consolidation.
+
+### Staging
+
+A task's merge normally lands before the next task starts, because a merge request follows its branch's head and would pick up the next task's commits. When the developer wants to work ahead of the merges (a story testable only as a whole, or merges that have to wait), merge prep stages each readied task instead: it cuts `<item>--<task id>` at the work branch's head, that branch becomes the task's merge request, and execution carries on on `<item>`. Each staged branch builds on the one before it, so they merge in order as a chain, and each merge request diffs against the previous staged branch while that one is unmerged.
+
+The merge base of a merge prep is therefore the newest staged branch not yet merged, or the merge target when there is none. Because each merge lands in the target, the diff against that base is always the part no earlier merge prep reviewed.
+
+### Branch kinds
+
+| Kind | Branches | Created by | Deleted by |
+|---|---|---|---|
+| Protected | `main` | — | No agent. |
+| Work branch | `<item>` | `/workflow-prep` | The developer, after the item's last merge. |
+| Staged task branch | `<item>--<task id>` | `/workflow-merge-prep`, when staging | Anyone with `git branch -d` once merged; git refuses while it holds unmerged work. |
+| Temporary | Subagent worktree branches (`worktree-...`) | The harness | The agent, once their commits are integrated. Never pushed. |
+
+Execution creates no branch except temporary ones.
 
 ## Item folder
 
 ```text
 $ACTIVE_WORK_ROOT/<item>/
-├── item.md                  name, magnitude, merge target, purpose
+├── item.md                  name, magnitude, merge target, base commit, purpose
 ├── findings.md              evidenced current state (prep)
 ├── notes.md                 design working notes, deleted once the design review is settled
 ├── design.md                the settled design
@@ -131,6 +150,7 @@ name: <item>
 magnitude: <preliminary|confirmed> <task|story|plan>
 status: <proposed|active|finished>
 merge_target: <branch the item's work merges into; the default merge target unless the developer names another>
+base: <commit the work branch was cut from; consolidation reviews the whole item from it>
 phase: <roadmap phase number, if the work belongs to one>
 ---
 ```
@@ -142,18 +162,18 @@ Its body says what the work is for, in a short paragraph. Nothing that changes w
 ## Naming
 
 - **Item:** kebab-case noun phrase of at most four words (`standards-manager`, `theme-selector`). The work branch has the same name.
-- **Merge-level branches below the item** (task merge only): `<item>--<task id>`, for example `theme-selector--task-01-02`. Not `<item>/<task id>`: git cannot hold a branch `<item>` and a branch under `<item>/` at once.
+- **Staged task branches** (see [Staging](#staging)): `<item>--<task id>`, for example `theme-selector--task-01-02`. Not `<item>/<task id>`: git cannot hold a branch `<item>` and a branch under `<item>/` at once.
 - **Level documents:** the id, then a kebab-case slug: `story-01-project-list.md`, `task-01-02-list-query.md`, `issue-01-02-03-empty-state.md`.
 - **Ids:** two digits per level, starting at the item's top level. In a `story` item, tasks are `task-01`, `task-02` and issues are `issue-01-01`.
 - Ids are stable and never reused or renumbered.
 
 ## Lifecycle
 
-1. **Intake.** `/workflow-prep` confirms the merge target, creates the work branch `<item>` from it, and creates `$ACTIVE_WORK_ROOT/<item>/` on that branch. If the work comes from `$BACKLOG_ROOT/<item>/`, Claude moves it into `$ACTIVE_WORK_ROOT` in the same step and rewrites every reference to the old path. Branches and commits follow `version-control.md`.
-2. **Design** and **breakdown** add their documents to the folder, each committed on the work branch.
-3. **Execution.** Each finished commit-level entry is one commit. When every child of a merge-level entry is done, it is merge-ready. When all the tasks of a story are done, the story waits for the developer's review.
-4. **Merge prep.** `/workflow-merge-prep` runs once per merge: it readies each merge-ready branch for the developer's MR and closes its merge-level entry on the tracker. A single-merge item's one merge prep runs on its work branch before consolidation.
-5. **Consolidation.** `/workflow-consolidate` closes the item, whatever its size. It resolves every open entry, moves whatever outlives the work into the project documents, reviews the whole item and retires scaffolding when the item took more than one merge (a single merge's prep already saw the whole item), locks the item's assumptions with tests, updates the development status and roadmap, and proposes deleting the folder (the default when nothing is worth keeping) or archiving it to `$ACTIVE_WORK_ROOT/archive/<item>/` with the reason recorded in `item.md`. It acts only on the developer's explicit answer. A multi-merge item's work branch then goes through its final merge prep for its own MR.
+1. **Intake.** `/workflow-prep` confirms the merge target, creates the work branch `<item>` from it, records its base commit, and creates `$ACTIVE_WORK_ROOT/<item>/` on that branch. If the work comes from `$BACKLOG_ROOT/<item>/`, Claude moves it into `$ACTIVE_WORK_ROOT` in the same step and rewrites every reference to the old path. Branches and commits follow `version-control.md`.
+2. **Design** and **breakdown** add their documents to the folder, each committed on the work branch. Before the first execution, the developer merges the plan into the merge target, so the plan is on the target the work lands in.
+3. **Execution.** Each finished commit-level entry is one commit on the work branch. When every child of a merge-level entry is done, it is merge-ready. When all the tasks of a story are done, the story waits for the developer's review.
+4. **Merge prep.** `/workflow-merge-prep` runs once per merge: it readies the work branch for the developer's MR (or stages it), and closes its merge-level entry on the tracker. A single-merge item's one merge prep runs before consolidation.
+5. **Consolidation.** `/workflow-consolidate` closes the item, whatever its size; it is the only stage that removes or archives the item folder. For the smallest item (one commit, one merge) it is short: little to move and no whole-item review. It resolves every open entry, moves whatever outlives the work into the project documents, reviews the whole item and retires scaffolding when the item took more than one merge (a single merge's prep already saw the whole item), locks the item's assumptions with tests, updates the development status and roadmap, and proposes deleting the folder (the default when nothing is worth keeping) or archiving it to `$ACTIVE_WORK_ROOT/archive/<item>/` with the reason recorded in `item.md`. It acts only on the developer's explicit answer. A multi-merge item's work branch then goes through merge prep once more for its last merge.
 
 ## No-op conditions
 
@@ -195,10 +215,10 @@ It deletes the marker when the run ends, whether the run finished or stopped at 
 
 - The usage-budget question: the run proceeds and stops cleanly at the end of the current task.
 - Authorizing the dispatch of a wave or a breakdown layer, and the stated cost of verification batches.
-- Creating a branch the naming scheme names, from the branch the policy says it is cut from.
-- Committing on the item's branches, one commit per commit-level entry, with a message as `version-control.md` describes.
-- Bringing the merge target into the item's branch (`git merge <target>`), and merging a readied merge-level branch into `<item>`.
-- Deleting branches and worktrees the run itself created, once their work is in.
+- Staging a readied task on its staged task branch, so the run can take the next task.
+- Committing on the work branch, one commit per commit-level entry, with a message as `version-control.md` describes.
+- Bringing the merge target into the work branch (`git merge <target>`).
+- Deleting temporary branches and worktrees once their commits are integrated, and staged task branches once merged (`git branch -d`).
 - Asking whether the last task's manual test steps were run: the run proceeds and lists every task whose manual test steps are still pending in its final report.
 - Taking up the next task once one is finished, until a hard gate, the end of the budget or the marker's expiry.
 - Lowering a child's suggested model and effort. Raising one is never routine.
@@ -219,11 +239,11 @@ At a hard gate the run finishes what is coherent, deletes the marker, and ends w
 
 ## Merge prep
 
-What `/workflow-merge-prep` runs over a merge-ready branch. The review rows cover the diff against the target, except on a multi-merge item's final merge prep: every merge into the work branch was reviewed by its own prep and the whole item by consolidation, so review and cleanup cover only what no earlier review saw (the commits made since the last merge into the work branch, and what integrating the target changed). Validation and seams always cover everything.
+What `/workflow-merge-prep` runs over the work branch, on its diff against the merge base (see [Staging](#staging)):
 
 | Check | How |
 |---|---|
-| Whole-diff review | `/code-review` over the diff against the merge target, at the tier above the one the entry's issues executed at. |
+| Whole-diff review | `/code-review` over the diff against the merge base, at the tier above the one the entry's issues executed at. |
 | Self-review pass | `/post-agentic-work-review` rules for comments and the project rules, over the same diff. |
 | Validation | Every command the project's `CLAUDE.md` lists under Verify, after the build. |
 | Seams | The layer boundaries in the architecture rule (`architecture.md`) hold; dependencies point the way it says; new behaviour that changes a documented system is reflected in `docs/architecture/`. |

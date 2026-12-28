@@ -1,6 +1,6 @@
 ---
 name: workflow-execute
-description: Execution stage of a piece of work. Carries refined work to commits on the item's branches, one task at a time, until each is merge-ready, without ever merging into the protected branch. Use once an item is broken down and its tracker exists. When the moment fits, suggest it and ask before running it.
+description: Execution stage of a piece of work. Carries refined work to commits on the item's work branch, one task at a time, until each is merge-ready, without ever merging into the protected branch. Use once an item is broken down and its tracker exists. When the moment fits, suggest it and ask before running it.
 argument-hint: <item name> [afk]
 ---
 
@@ -24,15 +24,18 @@ Resolve before anything else.
 - **Isolation**: whether the environment can give a subagent its own worktree. Determine it once. A worktree starts from the last commit: when the branch carries uncommitted work the task needs, run without isolation.
 - **`afk`**: whether this run is unattended, from the last argument; attended by default. Unattended, write the policy's marker before anything else, follow its unattended-run rules throughout, and delete the marker when the run ends for any reason.
 - **Usage budget**: ask, as one multiple-choice question, whether what remains covers a whole task. If it does not, do not start one. Unattended, proceed and stop cleanly at the end of the current task.
-- **The branch**: the item's work branch, named after the item. If it does not exist, stop and point at `/workflow-prep`. If the current branch is neither it nor one of its task branches, switch to the work branch.
+- **The branch**: the item's work branch, named after the item. If it does not exist, stop and point at `/workflow-prep`. If it is not the current branch, switch to it. Execution creates no branch except the temporary worktree branches of its subagents.
+- **The plan on the target**: before the first task, check that the merge target holds the tracker (`git cat-file -e <target>:<tracker path>`). If it does not, warn that the plan has not been merged into the target, as the policy's lifecycle expects, and carry on.
 
 ## 1. Select the task
 
-For a multi-merge item, fetch first; if the remote work branch is ahead of the local one, a merge-level MR was merged there: ask to pull it (unattended, report it and stop) before reading. Open the tracker and nothing else. Bring it current as the tracker's catching-up section says.
+Open the tracker and nothing else. Bring it current as the tracker's catching-up section says.
 
-Before selecting, ask whether the manual test steps of the last finished task have been run and passed. If they have not, stop: they are run first, and any failure is fixed in that task's scope before a new task starts. Unattended, do not ask: proceed, and list that task's steps as pending in the final report.
+Before selecting, where the last done merge-level entry has no staged task branch, ask whether its merge is in: a merge request follows the work branch's head, so new commits would join it. If it is not, stop and offer `/workflow-merge-prep` to stage it. Unattended, merge prep has already staged it.
 
-In id order, take the first task that is `refined` or `in-progress`, not `blocked`, with at least one `refined` child that nothing blocks. That task is this run's unit. Where the task is the merge level, create its branch from the item's work branch under the name the policy gives it (asking first when attended), or switch to it if it exists and re-read the tracker there, since the task's marks live on its branch until it merges. Do all of the task's work there.
+Then ask whether the manual test steps of the last finished task have been run and passed. If they have not, stop: they are run first, and any failure is fixed in that task's scope before a new task starts. Unattended, do not ask: proceed, and list that task's steps as pending in the final report.
+
+In id order, take the first task that is `refined` or `in-progress`, not `blocked`, with at least one `refined` child that nothing blocks. That task is this run's unit. Do all of the task's work on the work branch.
 
 Where the item's top level is the task level, the item itself is the task: the run's unit is the whole item, its issues are the tracker's top rows, its branch is the work branch, and its test steps go in the tracker's `Test steps` section, since it has no task document.
 
@@ -41,7 +44,7 @@ If there is none, do not descend into documents to find work. Resolve why:
 - The next open entry is a `stub`: the work is not broken down that far. Point at `/workflow-breakdown` and stop.
 - Everything open is blocked: report the blockers as the tracker records them, and stop.
 - A review-level entry is in `review`: stop. Its review is the developer's gate.
-- Every task is done or merge-ready: point at `/workflow-merge-prep` for a merge-ready merge-level branch, or for a single-merge item's work branch when the tracker has no merge-prep note for it; otherwise at `/workflow-consolidate`. Stop.
+- Every task is done or merge-ready: point at `/workflow-merge-prep` for a merge-ready task (every child `done`, the task not yet), or for a single-merge item when the tracker has no merge-prep note; otherwise at `/workflow-consolidate`. Stop.
 
 ## 2. Read the task
 
@@ -67,7 +70,7 @@ One subagent per child, clean context, at the chosen model and effort, in its wo
 
 Each returns whether done was met, its commits, anything that blocked it, and its implementation notes: what the code will not carry but a reviewer should know, such as an abandoned approach and why, a non-obvious constraint the problem imposed, or a dead end that will look tempting again. Not a changelog: the diff shows what changed.
 
-- **Done:** bring its work onto the task's branch as the subagent rule says. Where the child is the commit level, commit it there as its own commit, as `version-control.md` says, and fill its hash in the tracker. Mark the child `done` and run the tracker's close sweep. Append its implementation notes verbatim to `implementation-notes.md` in the item folder, under the child's id.
+- **Done:** bring its work onto the work branch as the subagent rule says. Where the child is the commit level, commit it there as its own commit, as `version-control.md` says, and fill its hash in the tracker. Mark the child `done` and run the tracker's close sweep. Append its implementation notes verbatim to `implementation-notes.md` in the item folder, under the child's id.
 - **Blocked:** mark it `blocked` with the cause recorded as the tracker writes causes, keep or drop what is coherent, and carry on with the rest of the wave. A blocker is found by attempting the work; finding one is normal.
 - **Always:** clean up the worktree and its branch as the subagent rule says, and confirm nothing remains.
 - **Out of brief:** if a subagent did work beyond its document, describe it and ask whether to keep it. Unattended, keep it out of the commit, leave it uncommitted in a stash named after the child, and list it in the report.
@@ -86,7 +89,7 @@ When every child is done:
 2. Run the project's validation and report the results.
 3. Write the task's test steps (setup, numbered steps with expected results including the cases that must be refused or left unchanged, teardown) into its document's test steps section, and show them.
 4. Where the task is the commit level: ask for the OK to commit (unattended, proceed), then make the single commit as `version-control.md` says, with the test steps, the tracker and the implementation notes in it. Fill its hash in the tracker and mark the task `done`.
-5. Where the task is the merge level: commit the test steps, the tracker and the implementation notes on the task's branch. The task is merge-ready; merge prep marks it `done`. Point at `/workflow-merge-prep`. Unattended, run `/workflow-merge-prep <item> afk` on it before taking the next task, so the next task starts from a work branch that holds this one.
+5. Where the task is the merge level: commit the test steps, the tracker and the implementation notes on the work branch. The task is merge-ready; merge prep marks it `done`. Point at `/workflow-merge-prep`, and say that the next task waits until this merge is in or staged. Unattended, run `/workflow-merge-prep <item> afk`, which stages it, before taking the next task.
 6. If that completes a review-level entry, mark it `review` and stop: the developer reviews it.
 
 Then stop. Attended, the next task is a fresh selection the developer authorizes, not a continuation assumed: recommend `/clear` and resuming with `/workflow-execute <item>`. Unattended, return to step 1 for the next task until a hard gate, the end of the budget or the marker's expiry, then delete the marker and report: what landed, with hashes; where it stopped and what it needs; the manual test steps still pending.
@@ -112,6 +115,7 @@ A bug found while working:
 
 - Execution does not design, break down or revise magnitude. It reports a stub, a blocker, a deviation or an overflow, and stops.
 - It never merges into the protected branch, never writes to it, and never writes the merge request description. It merges nothing at all: readying and merging belong to merge prep and the developer.
+- It creates no branch except temporary worktree branches, and deletes only those.
 - Only the main conversation edits the tracker, at claim, close, block and unblock.
 - State is read from the tracker, never reconstructed from the documents beneath it. Concurrency is read from the task's document, never re-derived.
 - No wave runs past a gate the developer has not given; unattended, past a hard gate.

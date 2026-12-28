@@ -30,7 +30,7 @@ Only for an item whose top level is the task level, which has no task document t
 - One row per entry, in id order. Nesting is read from the id.
 - `Commit` is filled for commit-level entries only: the short hash of the entry's commit. A merge-level entry has no hash of its own.
 - `Notes` records decisions taken during execution that no document holds yet. Consolidation moves them to their permanent place.
-- A branch with no merge-level row (the item's work branch) records its merge prep as a note: `merge-prep: <branch> <date>`. It tells execution and consolidation that merge prep has run.
+- A merge with no merge-level row (a single-merge item) records its merge prep as a note: `merge-prep: <branch> <date>`. It tells execution and consolidation that merge prep has run.
 
 ## States
 
@@ -52,7 +52,7 @@ A child waiting for a sibling that is still open is not blocked: it is next. Sib
 
 ## Catching up
 
-Merges and reviews happen outside the skills, so the tracker can fall behind. Before selecting work, execution reads the tracker as it stands on the item's branch (for a multi-merge item, after the merged merge-level branches have come in). A merge-level entry still `in-progress` whose children are all `done` there was merged without merge prep: mark it `done` and run the close sweep. A review-level entry whose children are all `done` goes to `review`. Nothing above that is set: a review-level entry's `done` is the developer's.
+Merges and reviews happen outside the skills, so the tracker can fall behind. Before selecting work, execution reads the tracker as it stands on the item's work branch. A merge-level entry still `in-progress` whose children are all `done` there was merged without merge prep: mark it `done` and run the close sweep. A review-level entry whose children are all `done` goes to `review`. Nothing above that is set: a review-level entry's `done` is the developer's.
 
 ## Ownership
 

@@ -1,6 +1,6 @@
 ---
 name: workflow-consolidate
-description: Closeout stage of a piece of work, for every item whatever its size. Resolves what is left open, moves the item's lasting value into permanent homes, reviews the whole item when it took more than one merge, locks its assumptions with tests, retires scaffolding, and removes or archives the item folder. Use once every merge into the item's work branch is in and every story is reviewed. When the moment fits, suggest it and ask before running it.
+description: Closeout stage of a piece of work, for every item whatever its size, and the only stage that removes or archives the item folder. Resolves what is left open, moves the item's lasting value into permanent homes, reviews the whole item when it took more than one merge, locks its assumptions with tests, retires scaffolding, and removes or archives the item folder. Use once every task is done and every story is reviewed. When the moment fits, suggest it and ask before running it.
 argument-hint: <item name> [afk]
 ---
 
@@ -8,7 +8,7 @@ argument-hint: <item name> [afk]
 
 Close an item: leave nothing open in its tracker, and move everything worth keeping out of its folder before the folder is gone. The code and commits survive in version history; the understanding around them does not, unless it is moved somewhere permanent first. This stage is that move: knowledge into the project documents, loose ends into the backlog and the debt register, assumptions into tests and instrumentation.
 
-**Input:** an item folder in `$ACTIVE_WORK_ROOT` holding the tracker, with every merge-level entry `done` and merged into the item's work branch (a single-merge item: its one merge prep run) and every review-level entry reviewed. Without a tracker there is nothing to close: say so and stop.
+**Input:** an item folder in `$ACTIVE_WORK_ROOT` holding the tracker, with every merge-level entry `done` (a single-merge item: its one merge prep run) and every review-level entry reviewed. For the smallest item (one commit, one merge) it is short: steps with nothing to move say so in one line, but the folder is still removed or archived here. Without a tracker there is nothing to close: say so and stop.
 **Output:** commits on the item's work branch holding the document updates, the tests and instrumentation agreed, the scaffolding removed, and the folder's removal or archive. It never merges, never writes to the protected branch and never writes the merge request description.
 
 Consolidation is the item's last gate. Each thing it moves, deletes or leaves open is proposed and acted on only with the developer's answer. It does not reopen delivered work: what its review finds becomes an entry or a follow-up item, never an edit to what was delivered. The one exception is the change set this stage produces itself.
@@ -21,7 +21,7 @@ Resolve before anything else.
 - **`$ACTIVE_WORK_ROOT`** and **`$BACKLOG_ROOT`**: the active-work and proposed-work locations, with the defaults the policy states.
 - **The item folder**: `$ACTIVE_WORK_ROOT/<item>`. If no item is given and only one folder is active, propose it; otherwise ask.
 - **The branch**: the item's work branch must be the current branch. If it is not, switch to it; if it does not exist, stop and ask.
-- **Merge count**: whether the item is a single-merge or a multi-merge item, from its top level and the policy's merge configuration. A single merge's prep already reviewed and cleaned the whole item against its target, so steps 4 and 6 are skipped for it and say so; a multi-merge item's whole footprint was never reviewed at once, so they run. The count follows the configuration, never a fixed level: under a finer merge granularity the same item becomes multi-merge and gets the review.
+- **Merge count**: whether the item is a single-merge or a multi-merge item, from its top level and the policy's merge configuration. A single merge's prep already reviewed and cleaned the whole item, so steps 4 and 6 are skipped for it and say so; a multi-merge item's whole footprint was never reviewed at once, so they run. The count follows the configuration, never a fixed level: under a finer merge granularity the same item becomes multi-merge and gets the review.
 - **`afk`**: whether this run is unattended, from the last argument; attended by default. Every step here ends in a content decision, so an unattended consolidation drafts the proposals of steps 2 to 6 as its report, changes nothing, and stops.
 - **Usage budget**: ask, as one multiple-choice question, whether what remains covers this whole stage. If it does not, stop before writing anything.
 
@@ -32,7 +32,7 @@ Consolidation runs in the main conversation: every step ends in a developer deci
 Open the tracker and nothing else.
 
 - An entry in `in-progress`: execution is mid-flight. Report it, point at `/workflow-execute` and stop.
-- A merge-level entry not yet through merge prep or not yet merged into the work branch, or, for a single-merge item, no merge-prep note for the work branch: point at `/workflow-merge-prep` and stop.
+- A task whose children are all `done` but which merge prep has not marked `done`, or, for a single-merge item, no merge-prep note: point at `/workflow-merge-prep` and stop.
 - A review-level entry in `review`: its review is the developer's gate. Report it and stop.
 - Every entry `done`: go to step 3.
 - Otherwise the open entries (`stub`, `refined`, `blocked`) go to step 2.
@@ -66,7 +66,7 @@ Refer to what is already there; never restate it. Make each addition findable fr
 
 Multi-merge items only; for a single-merge item, say that its merge prep already reviewed the whole item and go to step 5.
 
-Review the item's total footprint against its merge target for coherence, the one view no per-merge review had: an abstraction that grew across tasks and should be unified, duplication introduced independently, an interface phrased against a shape it has since outgrown. Delegate it to one clean-context subagent on the strong tier where fan-out is allowed; it gets the full diff and the design document, returns findings, not edits, and must not search outside the repository.
+Review the item's total footprint for coherence, from the `base` commit on the item document to the work branch's head (earlier merges already put part of it in the target, so a diff against the target would miss it), the one view no per-merge review had: an abstraction that grew across tasks and should be unified, duplication introduced independently, an interface phrased against a shape it has since outgrown. Delegate it to one clean-context subagent on the strong tier where fan-out is allowed; it gets the full diff and the design document, returns findings, not edits, and must not search outside the repository.
 
 Each finding becomes an entry, not a fix. Draft it and write it only with the developer's answer:
 
@@ -114,7 +114,7 @@ Act only on the developer's answer.
 2. Show the changes grouped by step and ask for the OK to commit. With it, make the closing commit on the item's work branch (`Close the <item> plan`, with the body saying what moved where); tests and instrumentation may go in their own commit first when they are a coherent change of their own.
 3. Hand off:
    - A single-merge item: its merge prep has run, so report that the branch is ready for the developer's merge request and that its description is the developer's; `/mr-challenge` can question it once written.
-   - A multi-merge item: point at `/workflow-merge-prep` for the work branch's final merge prep, which reviews only what no earlier review saw.
+   - A multi-merge item: point at `/workflow-merge-prep` for the item's last merge.
    - Where the policy defines a long-term tracker, consolidation creates and closes no tracker artifacts.
 
 Nothing in this conversation is needed afterwards: recommend `/clear`. Deleting the work branch after its merge is the developer's.

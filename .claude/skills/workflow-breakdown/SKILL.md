@@ -101,6 +101,8 @@ Present the layer and wait. Then update the tracker: entries that now have child
 
 At the end of the session, commit the tracker and the documents written this session on the work branch, as `version-control.md` says. Report which layers remain unrefined.
 
+Once the layers needed to start are refined, ask the developer to merge the plan into the merge target before the first execution, as the policy's lifecycle says. The merge is theirs.
+
 ## Conformance check
 
 Mechanical, over every document a subagent writes, at every layer: the document matches its level's template on frontmatter, identity and mandatory sections (including the mode and, for an `HITL` issue, its human step), and `parent` names the document it was dispatched under, or the item for the top layer. A failing document goes back to the subagent that wrote it; it is not fixed in the main conversation.

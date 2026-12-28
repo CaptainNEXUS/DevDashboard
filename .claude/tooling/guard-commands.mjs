@@ -37,6 +37,26 @@ function isAfkBranch(branch) {
     && (branch === item || branch.startsWith(`${item}--`));
 }
 
+// The merge target recorded on the unattended item's item.md, or null.
+function readAfkMergeTarget() {
+  const item = readAfkItem();
+  if (!item) return null;
+  const plansRoot = process.env.ACTIVE_WORK_ROOT || '.plans';
+  try {
+    const text = readFileSync(path.join(projectRoot, plansRoot, item, 'item.md'), 'utf8');
+    return text.match(/^merge_target:\s*(\S+)\s*$/m)?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Temporary branches the harness creates for isolated subagents: never pushed, deleted once integrated.
+const TEMPORARY_BRANCH = /^worktree-/;
+// Staged task branches (<item>--<task id>): deletable without asking only with the safe flag, which git
+// refuses while the branch holds unmerged work. The work branch itself is the developer's to delete.
+const STAGED_BRANCH = /^[a-z0-9]+(-[a-z0-9]+)*--[a-z0-9-]+$/;
+const FORCE_DELETE_FLAGS = ['-D', '-f', '--force'];
+
 function readGitArguments(tokens, cwd) {
   let index = 1;
   let gitCwd = cwd;
@@ -81,11 +101,18 @@ function askToCreate(name) {
     : { decision: 'ask', reason: 'version-control.md: never create a branch without approval of its name.' };
 }
 
-function checkBranchCommand(args) {
+function isFreelyDeletable(name, args, gitCwd) {
+  if (PROTECTED_BRANCHES.has(name)) return false;
+  const pushed = Boolean(runGit(['rev-parse', '--verify', '--quiet', `refs/remotes/origin/${name}`], gitCwd));
+  if (TEMPORARY_BRANCH.test(name)) return !pushed;
+  return STAGED_BRANCH.test(name) && !args.some((arg) => FORCE_DELETE_FLAGS.includes(arg));
+}
+
+function checkBranchCommand(args, gitCwd) {
   if (args.some((arg) => ['-d', '-D', '--delete'].includes(arg))) {
     const names = getOperands(args);
-    return names.length > 0 && names.every(isAfkBranch) ? null
-      : { decision: 'ask', reason: 'version-control.md: deleting a branch needs authorization.' };
+    return names.length > 0 && names.every((name) => isFreelyDeletable(name, args, gitCwd)) ? null
+      : { decision: 'ask', reason: 'version-control.md: deleting a branch needs authorization. Only temporary worktree branches, and merged staged task branches with -d, are deleted without asking.' };
   }
   if (args.some((arg) => ['-m', '-M', '--move', '-c', '-C', '--copy'].includes(arg))) {
     return { decision: 'ask', reason: 'version-control.md: renaming or copying a branch needs authorization.' };
@@ -108,7 +135,11 @@ function checkMerge(args, gitCwd) {
   if (PROTECTED_BRANCHES.has(branch)) {
     return { decision: 'deny', reason: `version-control.md: never merge into ${branch}. Integration is the developer's job.` };
   }
-  return isAfkBranch(branch) ? null : {
+  const target = readAfkMergeTarget();
+  const sources = getOperands(args);
+  const bringsTargetIn = Boolean(target) && sources.length === 1
+    && [target, `origin/${target}`].includes(sources[0]);
+  return isAfkBranch(branch) && bringsTargetIn ? null : {
     decision: 'ask',
     reason: 'version-control.md: merging needs authorization. The only merge allowed is the merge target into the work branch, during merge prep.',
   };
@@ -133,7 +164,7 @@ function checkGit(tokens, cwd) {
       return args.includes('--no-commit') || args.includes('-n') ? null
         : ask('only subagent worktree commits are integrated without asking, and with --no-commit.');
     case 'branch':
-      return checkBranchCommand(args);
+      return checkBranchCommand(args, gitCwd);
     case 'switch':
       return checkCreateFlag(args, ['-c', '-C', '--create', '--force-create']);
     case 'checkout':

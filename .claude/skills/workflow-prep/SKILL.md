@@ -79,10 +79,10 @@ Wait for confirmation or correction. The developer's confirmation of the name an
 
 ## 4a. The work proceeds
 
-1. Create the work branch from the confirmed merge target, under the confirmed name, and switch to it.
+1. Create the work branch from the confirmed merge target, under the confirmed name, and switch to it. Note the commit it was cut from: it is the item's base.
 2. Create the item folder in `$ACTIVE_WORK_ROOT` under the same name. If the work came from `$BACKLOG_ROOT`, move it in the same step and rewrite every reference to the old path, as the policy's lifecycle says.
 3. Write the two documents the policy assigns to conception, under the names it gives them:
-   - **The item document**: the fields the policy defines (the name, the preliminary magnitude, the status, the merge target, the roadmap phase if any) and what the work is for. Nothing that will change while the work is carried out. Where the policy defines a long-term tracker and research already identified the container this item hangs under, record its key as the policy says; this never blocks.
+   - **The item document**: the fields the policy defines (the name, the preliminary magnitude, the status, the merge target, the base commit, the roadmap phase if any) and what the work is for. Nothing that will change while the work is carried out. Where the policy defines a long-term tracker and research already identified the container this item hangs under, record its key as the policy says; this never blocks.
    - **The findings**: the evidenced current state, the intent as given, the gap, everything the sweeps returned, and known blockers written as outside causes (`ext: <cause>`). Written to be read cold by someone who was not present for the research.
 4. Commit the folder on the work branch, as `version-control.md` says.
 
