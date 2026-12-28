@@ -42,7 +42,7 @@ Claude Code loads `.claude/rules/` automatically. The general rules are English 
 
 ## 6. Workflows
 
-Work is organised with the workflows in `.claude/skills/`: `/workflow-prep`, `/workflow-design`, `/workflow-breakdown`, `/workflow-execute` and `/workflow-end`.
+Work is organised with the workflows in `.claude/skills/`: `/workflow-prep`, `/workflow-design`, `/workflow-breakdown`, `/workflow-execute`, `/workflow-merge-prep` and `/workflow-consolidate`. Each takes `afk` for an unattended run (see the policy).
 
 | Path | Content |
 |---|---|

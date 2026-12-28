@@ -3,15 +3,39 @@
 // on the commands Claude runs.
 
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
-  isAllowedLocation, readHookInput, resolveShellPath, respondWithStrictest, splitCommandSegments,
+  isAllowedLocation, projectRoot, readHookInput, resolveShellPath, respondWithStrictest, splitCommandSegments,
 } from './hook-io.mjs';
 
 const BRANCH_QUERY_FLAGS = new Set(['--list', '-l', '-a', '--all', '-r', '--remotes', '-v', '-vv', '--verbose',
   '--show-current', '--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--format', '--sort']);
 const SEARCH_COMMANDS = new Set(['find', 'rg', 'grep', 'egrep', 'ls', 'tree', 'get-childitem', 'gci', 'dir']);
 const PATTERN_FIRST_COMMANDS = new Set(['grep', 'egrep', 'rg']);
+const PROTECTED_BRANCHES = new Set(['main', 'master']);
+const AFK_MARKER = path.join(projectRoot, '.claude', 'afk.local.json');
+const AFK_MAX_HOURS = 12;
+
+// The unattended-run marker of the workflow policy. Valid only while unexpired and at most
+// AFK_MAX_HOURS ahead; it relaxes the branch, commit and merge checks on the item's branches.
+function readAfkItem() {
+  try {
+    const { item, expires } = JSON.parse(readFileSync(AFK_MARKER, 'utf8'));
+    const remaining = Date.parse(expires) - Date.now();
+    const valid = typeof item === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(item)
+      && remaining > 0 && remaining <= AFK_MAX_HOURS * 3600 * 1000;
+    return valid ? item : null;
+  } catch {
+    return null;
+  }
+}
+
+function isAfkBranch(branch) {
+  const item = readAfkItem();
+  return Boolean(item && branch) && !PROTECTED_BRANCHES.has(branch)
+    && (branch === item || branch.startsWith(`${item}--`));
+}
 
 function readGitArguments(tokens, cwd) {
   let index = 1;
@@ -40,24 +64,54 @@ function isSubagentWorktree(cwd) {
 function checkCommit(gitCwd) {
   if (isSubagentWorktree(gitCwd)) return null;
   const branch = runGit(['branch', '--show-current'], gitCwd);
-  if (branch === 'main' || branch === 'master') {
+  if (PROTECTED_BRANCHES.has(branch)) {
     return { decision: 'deny', reason: `version-control.md: never commit to ${branch}. Stop and tell the developer.` };
   }
+  if (isAfkBranch(branch)) return null;
   return {
     decision: 'ask',
     reason: `Commit on "${branch}". version-control.md: commit only with explicit authorization for this work; an earlier authorization does not carry over.`,
   };
 }
 
+const getOperands = (args) => args.filter((arg) => !arg.startsWith('-'));
+
+function askToCreate(name) {
+  return isAfkBranch(name) ? null
+    : { decision: 'ask', reason: 'version-control.md: never create a branch without approval of its name.' };
+}
+
 function checkBranchCommand(args) {
   if (args.some((arg) => ['-d', '-D', '--delete'].includes(arg))) {
-    return { decision: 'ask', reason: 'version-control.md: deleting a branch needs authorization.' };
+    const names = getOperands(args);
+    return names.length > 0 && names.every(isAfkBranch) ? null
+      : { decision: 'ask', reason: 'version-control.md: deleting a branch needs authorization.' };
   }
   if (args.some((arg) => ['-m', '-M', '--move', '-c', '-C', '--copy'].includes(arg))) {
     return { decision: 'ask', reason: 'version-control.md: renaming or copying a branch needs authorization.' };
   }
   const isQuery = args.length === 0 || args.some((arg) => BRANCH_QUERY_FLAGS.has(arg.split('=')[0]));
-  return isQuery ? null : { decision: 'ask', reason: 'version-control.md: never create a branch without approval of its name.' };
+  return isQuery ? null : askToCreate(getOperands(args)[0]);
+}
+
+// The branch named by a create flag (checkout -b <name>, switch -c <name>, switch --create=<name>).
+function checkCreateFlag(args, flags) {
+  const index = args.findIndex((arg) => flags.includes(arg.split('=')[0]));
+  if (index === -1) return null;
+  const [, inlineName] = args[index].split('=');
+  return askToCreate(inlineName ?? args[index + 1]);
+}
+
+function checkMerge(args, gitCwd) {
+  if (args.includes('--abort')) return null;
+  const branch = runGit(['branch', '--show-current'], gitCwd);
+  if (PROTECTED_BRANCHES.has(branch)) {
+    return { decision: 'deny', reason: `version-control.md: never merge into ${branch}. Integration is the developer's job.` };
+  }
+  return isAfkBranch(branch) ? null : {
+    decision: 'ask',
+    reason: 'version-control.md: merging needs authorization. The only merge allowed is the merge target into the work branch, during merge prep.',
+  };
 }
 
 function checkGit(tokens, cwd) {
@@ -65,7 +119,7 @@ function checkGit(tokens, cwd) {
   const ask = (reason) => ({ decision: 'ask', reason: `version-control.md: ${reason}` });
   switch (subcommand) {
     case 'merge':
-      return { decision: 'deny', reason: 'version-control.md: never merge. Integration is the developer\'s job.' };
+      return checkMerge(args, gitCwd);
     case 'rebase':
       return args.includes('--abort') ? null
         : { decision: 'deny', reason: 'version-control.md: never rebase onto another branch. Integration is the developer\'s job.' };
@@ -81,11 +135,9 @@ function checkGit(tokens, cwd) {
     case 'branch':
       return checkBranchCommand(args);
     case 'switch':
-      return args.some((arg) => ['-c', '-C', '--create', '--force-create'].includes(arg))
-        ? ask('never create a branch without approval of its name.') : null;
+      return checkCreateFlag(args, ['-c', '-C', '--create', '--force-create']);
     case 'checkout':
-      return args.some((arg) => ['-b', '-B', '--orphan'].includes(arg))
-        ? ask('never create a branch without approval of its name.') : null;
+      return checkCreateFlag(args, ['-b', '-B', '--orphan']);
     default:
       return null;
   }

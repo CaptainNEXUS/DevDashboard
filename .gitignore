@@ -3,6 +3,7 @@ PROJECT_TRACKER.html
 .claude/worktrees/
 .claude/logs/
 .claude/REMINDERS.md
+.claude/afk.local.json
 build/
 intermediates/
 TestResults/

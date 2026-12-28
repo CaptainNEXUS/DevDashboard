@@ -14,7 +14,7 @@ parent: <story id, or the item for a story-sized item>
 <!-- mandatory: the coherent change this task makes, narrowed from its parent -->
 
 ## Done means
-<!-- mandatory: one commit that passes the project's validation, plus the task-specific result -->
+<!-- mandatory: what the task's role delivers (one commit, or one MR into the item's branch) passing the project's validation, plus the task-specific result -->
 
 ## Excludes
 <!-- mandatory: what is left to sibling tasks -->
@@ -29,4 +29,4 @@ parent: <story id, or the item for a story-sized item>
 Rules:
 
 - State only what the parent does not.
-- A task always ends in exactly one commit on the plan branch.
+- A task ends in what its role says: exactly one commit as the commit level, one MR into the item's branch as the merge level (see Merge configuration in WorkArtifacts.md).
