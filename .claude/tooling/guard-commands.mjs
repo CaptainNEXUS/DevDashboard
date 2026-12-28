@@ -10,6 +10,7 @@ const VERBOSE_DOTNET_COMMANDS = new Set(['build', 'test', 'format', 'publish', '
 const BRANCH_QUERY_FLAGS = new Set(['--list', '-l', '-a', '--all', '-r', '--remotes', '-v', '-vv', '--verbose',
   '--show-current', '--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--format', '--sort']);
 const SEARCH_COMMANDS = new Set(['find', 'rg', 'grep', 'egrep', 'ls', 'tree', 'get-childitem', 'gci', 'dir']);
+const PATTERN_FIRST_COMMANDS = new Set(['grep', 'egrep', 'rg']);
 
 function removeQuotedText(command) {
   return command
@@ -136,14 +137,19 @@ function isRecursiveSearch(tokens) {
   return tokens.some((token) => /^(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive|-recurse|\/s)$/i.test(token));
 }
 
+// grep and rg take the pattern as their first operand; every other operand is a path.
+function getSearchPaths(tokens) {
+  const operands = tokens.slice(1).filter((token) => !token.startsWith('-') && token !== '""');
+  const paths = PATTERN_FIRST_COMMANDS.has(tokens[0].toLowerCase()) ? operands.slice(1) : operands;
+  return paths.length > 0 ? paths : ['.'];
+}
+
 function checkSearchScope(tokens, cwd, input) {
   if (!isRecursiveSearch(tokens)) return null;
-  const searchesOutside = tokens.slice(1)
-    .filter((token) => /^(\/|~|\$HOME|\$env:|[a-zA-Z]:[\\/]|\.\.)/i.test(token))
-    .some((token) => {
-      const resolved = resolveShellPath(token, cwd);
-      return !resolved || !isAllowedLocation(resolved, input);
-    });
+  const searchesOutside = getSearchPaths(tokens).some((token) => {
+    const resolved = resolveShellPath(token, cwd);
+    return !resolved || !isAllowedLocation(resolved, input);
+  });
   return searchesOutside
     ? { decision: 'deny', reason: 'permissions.md: never search outside the project. Ask the developer for the location instead.' }
     : null;

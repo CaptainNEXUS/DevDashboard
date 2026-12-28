@@ -54,10 +54,20 @@ export function isInside(filePath, parentPath) {
   return child === parent || child.startsWith(`${parent}/`);
 }
 
+function loadAdditionalDirectories() {
+  return ['settings.json', 'settings.local.json'].flatMap((name) => {
+    try {
+      const settings = JSON.parse(readFileSync(path.join(projectRoot, '.claude', name), 'utf8'));
+      const directories = settings.permissions?.additionalDirectories;
+      return Array.isArray(directories) ? directories.map((directory) => path.resolve(projectRoot, directory)) : [];
+    } catch {
+      return [];
+    }
+  });
+}
+
+const allowedRoots = [projectRoot, path.join(os.homedir(), '.claude', 'projects'), ...loadAdditionalDirectories()];
+
 export function isAllowedLocation(filePath, input) {
-  return (
-    isInside(filePath, projectRoot) ||
-    isInside(filePath, input.scratchpad_dir) ||
-    isInside(filePath, path.join(os.homedir(), '.claude', 'projects'))
-  );
+  return [...allowedRoots, input.scratchpad_dir].some((root) => isInside(filePath, root));
 }
