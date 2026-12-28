@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const toolingDir = path.dirname(fileURLToPath(import.meta.url));
+export const projectRoot = path.resolve(toolingDir, '..', '..');
 
 export function readHookInput() {
   try {
@@ -16,7 +17,7 @@ export function readHookInput() {
 }
 
 export function readHookContext(name) {
-  return readFileSync(path.join(projectRoot, '.claude', 'hook-context', name), 'utf8').trim();
+  return readFileSync(path.join(toolingDir, 'hook-context', name), 'utf8').trim();
 }
 
 // decision: 'deny' | 'ask' | undefined (no permission change, context only).
@@ -29,6 +30,39 @@ export function respond(eventName, { decision, reason, context }) {
   if (context) output.additionalContext = context;
   process.stdout.write(JSON.stringify({ hookSpecificOutput: output }));
   process.exit(0);
+}
+
+const DECISION_RANK = { deny: 2, ask: 1 };
+
+// results: { decision, reason, context } or null, one per check. Responds with the strictest decision.
+export function respondWithStrictest(eventName, results) {
+  const found = results.filter(Boolean);
+  const strictest = Math.max(0, ...found.map((result) => DECISION_RANK[result.decision] || 0));
+  const decision = Object.keys(DECISION_RANK).find((name) => DECISION_RANK[name] === strictest);
+  const reasons = [...new Set(found.filter((result) => result.decision === decision).map((result) => result.reason))];
+  const context = found.map((result) => result.context).filter(Boolean).join('\n\n');
+  if (decision || context) respond(eventName, { decision, reason: reasons.join(' '), context: context || undefined });
+}
+
+function removeQuotedText(command) {
+  return command
+    .replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\s*\1\b/g, '')
+    .replace(/@'[\s\S]*?\n'@|@"[\s\S]*?\n"@/g, '""')
+    .replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, '""');
+}
+
+function dropLeadingAssignments(tokens) {
+  const commandIndex = tokens.findIndex((token) => !/^\w+=/.test(token));
+  return commandIndex === -1 ? [] : tokens.slice(commandIndex);
+}
+
+// Splits a shell command into the tokens of each simple command, without quoted text or leading VAR=value.
+export function splitCommandSegments(command) {
+  return removeQuotedText(command)
+    .split(/&&|\|\||[;|\n]/)
+    .map((segment) => segment.trim().split(/\s+/).filter(Boolean))
+    .map(dropLeadingAssignments)
+    .filter((tokens) => tokens.length > 0);
 }
 
 function toComparable(filePath) {

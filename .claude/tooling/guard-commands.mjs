@@ -1,31 +1,17 @@
 #!/usr/bin/env node
-// PreToolUse hook for Bash and PowerShell: enforces the version-control, environment,
-// command-output and permission rules on the commands Claude runs.
+// PreToolUse hook for Bash and PowerShell: enforces the version-control and permission rules
+// on the commands Claude runs.
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { isAllowedLocation, readHookContext, readHookInput, resolveShellPath, respond } from './hook-io.mjs';
+import {
+  isAllowedLocation, readHookInput, resolveShellPath, respondWithStrictest, splitCommandSegments,
+} from './hook-io.mjs';
 
-const VERBOSE_DOTNET_COMMANDS = new Set(['build', 'test', 'format', 'publish', 'restore']);
 const BRANCH_QUERY_FLAGS = new Set(['--list', '-l', '-a', '--all', '-r', '--remotes', '-v', '-vv', '--verbose',
   '--show-current', '--contains', '--no-contains', '--merged', '--no-merged', '--points-at', '--format', '--sort']);
 const SEARCH_COMMANDS = new Set(['find', 'rg', 'grep', 'egrep', 'ls', 'tree', 'get-childitem', 'gci', 'dir']);
 const PATTERN_FIRST_COMMANDS = new Set(['grep', 'egrep', 'rg']);
-
-function removeQuotedText(command) {
-  return command
-    .replace(/<<-?\s*['"]?(\w+)['"]?[^\n]*\n[\s\S]*?\n\s*\1\b/g, '')
-    .replace(/@'[\s\S]*?\n'@|@"[\s\S]*?\n"@/g, '""')
-    .replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, '""');
-}
-
-function splitSegments(command) {
-  return removeQuotedText(command)
-    .split(/&&|\|\||[;|\n]/)
-    .map((segment) => segment.trim().split(/\s+/).filter(Boolean))
-    .map((tokens) => tokens.slice(tokens.findIndex((token) => !/^\w+=/.test(token))))
-    .filter((tokens) => tokens.length > 0);
-}
 
 function readGitArguments(tokens, cwd) {
   let index = 1;
@@ -111,25 +97,6 @@ function checkGitHub(tokens) {
     : null;
 }
 
-function checkDotnet(tokens) {
-  const [, subcommand, ...args] = tokens;
-  if (VERBOSE_DOTNET_COMMANDS.has(subcommand)) {
-    return { decision: 'deny', reason: `project.md: run it as "node .claude/tooling/run-quiet.mjs ${tokens.join(' ')}".` };
-  }
-  if (subcommand === 'run') {
-    return {
-      decision: 'ask',
-      reason: 'environment.md: starting the application needs authorization.',
-      context: readHookContext('application-run.md'),
-    };
-  }
-  const changesPackages = ['add', 'remove'].includes(subcommand) ? args.includes('package')
-    : subcommand === 'package' && ['add', 'remove', 'update'].includes(args[0]);
-  return changesPackages
-    ? { decision: 'ask', reason: 'environment.md: installing, updating or removing dependencies needs authorization.' }
-    : null;
-}
-
 function isRecursiveSearch(tokens) {
   const command = tokens[0].toLowerCase();
   if (!SEARCH_COMMANDS.has(command)) return false;
@@ -159,14 +126,7 @@ function checkSegment(tokens, cwd, input) {
   const program = tokens[0].toLowerCase();
   if (program === 'git') return checkGit(tokens, cwd);
   if (program === 'gh') return checkGitHub(tokens);
-  if (program === 'dotnet') return checkDotnet(tokens);
   return checkSearchScope(tokens, cwd, input);
-}
-
-const DECISION_RANK = { deny: 2, ask: 1 };
-
-function selectStrictest(results) {
-  return results.filter(Boolean).sort((a, b) => (DECISION_RANK[b.decision] || 0) - (DECISION_RANK[a.decision] || 0));
 }
 
 const input = readHookInput();
@@ -175,17 +135,11 @@ if (typeof command !== 'string') process.exit(0);
 
 let cwd = input.cwd || process.cwd();
 const results = [];
-for (const tokens of splitSegments(command)) {
+for (const tokens of splitCommandSegments(command)) {
   if (['cd', 'set-location', 'pushd'].includes(tokens[0].toLowerCase()) && tokens[1]) {
     cwd = resolveShellPath(tokens[1], cwd) || cwd;
     continue;
   }
   results.push(checkSegment(tokens, cwd, input));
 }
-
-const [strictest] = selectStrictest(results);
-if (strictest) {
-  const reasons = [...new Set(selectStrictest(results).filter((r) => r.decision === strictest.decision).map((r) => r.reason))];
-  const context = results.filter(Boolean).map((r) => r.context).filter(Boolean).join('\n\n') || undefined;
-  respond('PreToolUse', { decision: strictest.decision, reason: reasons.join(' '), context });
-}
+respondWithStrictest('PreToolUse', results);

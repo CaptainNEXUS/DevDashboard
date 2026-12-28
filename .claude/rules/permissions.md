@@ -16,4 +16,4 @@
 - Hooks in `.claude/settings.json` enforce the rules that respond to a specific event (a command, a tool, a file), and are always preferred to an instruction for them. When you add or change such a rule, propose its hook in the same step.
 - A rule needed before acting stays in `.claude/rules/`, even when a hook also enforces it, because a hook's added context arrives only after the tool has run.
 - A hook's denial or confirmation request is final: do not work around it with another command or tool. If you think it is wrong, tell the developer.
-- Hook scripts live in `.claude/tooling/` and the context they add lives in `.claude/hook-context/`.
+- Hook scripts live in `.claude/tooling/` and the context they add lives in `.claude/tooling/hook-context/`.
