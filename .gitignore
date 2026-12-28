@@ -6,3 +6,7 @@ build/
 intermediates/
 TestResults/
 portable/
+.idea/
+.vs/
+.vscode/
+*.user
