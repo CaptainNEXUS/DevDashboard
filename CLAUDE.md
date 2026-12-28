@@ -38,7 +38,7 @@ Single-part project at the repository root.
 
 ## 5. Rules
 
-Claude Code loads `.claude/rules/` automatically. The general rules are English translations of Project Architect's rules (version 136acd7d3b6d); `project.md` holds this project's own rules.
+Claude Code loads `.claude/rules/` automatically. The general rules are English translations of Project Architect's rules (version 136acd7d3b6d); `project.md` holds this project's own rules. Location-specific rules load on demand through `paths:` frontmatter. Rules that respond to an event are enforced by the `PreToolUse` and `PostToolUse` hooks in `.claude/settings.json` (kit scripts `.claude/tooling/guard-*.mjs` with their context in `.claude/tooling/hook-context/`; this project's .NET checks in `.claude/hooks/guard-dotnet.mjs`).
 
 ## 6. Workflows
 

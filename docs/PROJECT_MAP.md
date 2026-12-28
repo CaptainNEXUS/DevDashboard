@@ -6,9 +6,6 @@
 Each line: folder, its feature (`features/<name>/` or the first line of its README) and its key files in brackets.
 
 - `./` — DevDashboard [README.md]
-- `.idea/`
-- `.idea/.idea.Desktop/`
-- `.idea/.idea.Desktop/.idea/`
 - `.project-architect/`
 - `docs/`
 - `docs/architecture/` — Architecture [README.md]

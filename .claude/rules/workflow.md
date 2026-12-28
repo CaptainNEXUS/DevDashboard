@@ -23,8 +23,6 @@
 - Keep the documentation consistent with the real state of the project.
 - When a task changes requirements, architecture, technical decisions or implementation status, update the corresponding documents listed in the project's `CLAUDE.md`.
 - Record relevant technical problems and their verified solutions in the project's troubleshooting document. Do not record hypotheses as verified solutions.
-- Before applying a documented solution, check that it matches the current problem and the state of the environment.
-- Remove troubleshooting entries that no longer need to be kept: the cause was fixed in the code, it is covered by a rule, or the problem can no longer occur.
 
 ## When finishing
 
@@ -40,5 +38,4 @@
 - Memory stores only what is not in the repository. Before saving something, check that the rules, the project's `CLAUDE.md` or its documentation do not already say it.
 - A permanent instruction about how to work is proposed as a project rule, not as memory. It is saved in memory only if the developer does not want it as a rule.
 - Work state (branches, tasks, pending items) lives in the tracker and in the plan documents, not in memory.
-- Reminders for the next session go in `.claude/REMINDERS.md` (not versioned), one per line and brief, not in memory. A hook shows them at session start: mention them once and delete each one already mentioned. If the file ends up empty, leave it empty.
-- When closing a plan, review the project memory and propose deleting what is now covered by the rules or the documentation, or is no longer true.
+- Reminders for the next session go in `.claude/REMINDERS.md` (not versioned), one per line and brief, not in memory. A hook shows them at session start.
