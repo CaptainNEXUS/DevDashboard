@@ -12,6 +12,7 @@
 ## Durante la tarea
 
 - Minimiza el consumo de tokens: lee solo lo que la tarea necesita, por partes cuando alcanza, no releas lo que ya está en la conversación ni las reglas que el proyecto carga solo, y delega a subagentes solo cuando ahorra más contexto del que cuesta.
+- Los comandos solo imprimen lo que la tarea necesita: conteos, coincidencias filtradas o rangos de líneas, no archivos ni listados completos salvo que su contenido sea el objetivo.
 - Puedes incorporar cambios adicionales pequeños si son necesarios, pero consulta antes de ampliar significativamente el alcance.
 - Resuelve problemas menores por tu cuenta.
 - Consulta antes de tomar decisiones que puedan afectar la arquitectura, la seguridad o el comportamiento del producto.

@@ -1,6 +1,7 @@
 PROJECT_TRACKER.html
 .claude/usage.local.jsonl
 .claude/worktrees/
+.claude/logs/
 .claude/REMINDERS.md
 build/
 intermediates/
